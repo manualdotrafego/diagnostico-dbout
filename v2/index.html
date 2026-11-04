@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f9f6ee" />
+<meta name="robots" content="noindex" />
+<title>Diagnóstico de Captação | DBOUT Mídia</title>
+<meta name="description" content="Diagnóstico gratuito de captação para clínicas odontológicas. Leva 60 segundos." />
+<link rel="icon" type="image/png" href="assets/mark-ink.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="tokens.css" />
+<link rel="stylesheet" href="base.css" />
+
+<!-- Meta Pixel: Pixel Dbout (CORRETO), conta CT01 -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1053745639787674');
+fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1053745639787674&ev=PageView&noscript=1" alt="" /></noscript>
+
+<style>
+/* Hallmark · shape: A first step in a tray · genre: modern-minimal · theme: Dose (shared with dbout-site) · job: try · redesign: full
+ * signature: the visitor's clinic agenda, built live from the answers beside the tray (chairs as columns, free hours in grey) · result: a pharmacy label with a double-ringed stamp naming the send time
+ * axes: light/grotesk-sans/chromatic-green · posture: committed · dose: white · v2.0.0 */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.33 0 0 0 0 0.27 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --bar-h: 64px;
+  --grey-stamp: oklch(58% 0.012 165);
+}
+html { font-synthesis: none; }
+body { min-height: 100dvh; position: relative; }
+body::before { content: ""; position: fixed; inset: 0; z-index: 0; background-image: var(--grain); background-size: 180px 180px; opacity: 0.55; pointer-events: none; mix-blend-mode: multiply; }
+body > * { position: relative; z-index: var(--z-base); }
+.mono { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+
+/* ---------- top bar ---------- */
+.top { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--color-paper); padding-top: env(safe-area-inset-top); box-shadow: 0 1px 0 var(--color-rule); }
+.top-row { height: var(--bar-h); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-md); }
+.wordmark { height: 18px; width: auto; justify-self: center; }
+.back { justify-self: start; display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 44px; padding: 0 var(--space-sm) 0 var(--space-xs); border: 0; border-radius: var(--radius-input); background: transparent; color: var(--color-ink-2); font: 500 var(--text-sm)/1 var(--font-body); cursor: pointer; visibility: hidden; transition: background-color var(--dur-short) var(--ease-out); }
+.back svg { width: 18px; height: 18px; }
+.back:hover { background: var(--color-paper-2); }
+.back.on { visibility: visible; }
+.counter { justify-self: end; font: 500 var(--text-sm)/1 var(--font-body); color: var(--color-ink-2); font-variant-numeric: tabular-nums; visibility: hidden; }
+.counter.on { visibility: visible; }
+.progress { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-2xs); height: 4px; opacity: 0; transition: opacity var(--dur-short) var(--ease-out); }
+.progress.on { opacity: 1; }
+.progress .seg { background: var(--color-rule); border-radius: var(--radius-pill); overflow: hidden; }
+.progress .seg i { display: block; height: 100%; background: var(--color-accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur-long) var(--ease-out); }
+
+/* ---------- desk: tray beside the agenda ---------- */
+.desk { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--space-xl); align-items: center; min-height: calc(100svh - var(--bar-h)); padding-block: var(--space-xl); }
+
+/* the sunken plastic tray holds the form */
+.tray { --t: var(--p-wed); border-radius: var(--radius-card); padding: var(--space-xl) var(--space-2xl); min-height: calc(100svh - var(--bar-h) - 2 * var(--space-xl)); display: grid; align-content: center;
+  background: linear-gradient(color-mix(in oklab, var(--glint) 32%, transparent), transparent 18%), color-mix(in oklab, var(--t) 62%, var(--color-paper));
+  box-shadow: inset 0 2px 6px color-mix(in oklab, var(--t) 40%, var(--color-ink) 18%), inset 0 1.5px 0 var(--glint), inset 0 -24px 36px -28px color-mix(in oklab, var(--t) 45%, var(--color-ink)); }
+
+.screen { display: grid; gap: var(--space-lg); animation: rise var(--dur-long) var(--ease-out) both; }
+.screen.leaving { animation: fall 200ms var(--ease-in) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes fall { to { opacity: 0; transform: translateY(-4px); } }
+.screen h1 { font-size: clamp(2.5rem, 3.6vw + 1rem, 5rem); max-width: 12ch; line-height: 1.02; }
+.screen h2 { font-size: var(--text-2xl); max-width: 22ch; line-height: 1.08; }
+.screen h1:focus, .screen h2:focus { outline: none; }
+.screen .lead { color: var(--color-ink-2); font-size: var(--text-lead); max-width: 44ch; }
+.q-head { display: grid; gap: var(--space-xs); }
+.q-head .lead { font-size: var(--text-md); }
+.foot { display: grid; gap: var(--space-sm); justify-items: start; margin-top: var(--space-xs); }
+.micro { font-size: var(--text-sm); color: var(--color-ink-2); }
+
+/* moulded controls */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 52px; padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-input); background: var(--color-paper); color: var(--color-ink); font: 500 var(--text-md)/1 var(--font-body); white-space: nowrap; text-decoration: none; cursor: pointer; box-shadow: inset 0 1px 0 var(--glint), 0 0 0 1px var(--color-rule), 0 3px 0 var(--color-rule); transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
+.btn:active { transform: translateY(3px); box-shadow: inset 0 1px 0 var(--glint), 0 0 0 1px var(--color-rule), 0 0 0 var(--color-rule); }
+.btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.btn--primary { background: var(--color-accent); color: var(--color-accent-ink); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--glint) 40%, transparent), 0 0 0 1px var(--color-accent-deep), 0 3px 0 var(--color-accent-deep); }
+.btn--primary:hover { background: var(--color-accent-deep); }
+.btn--primary:active { box-shadow: 0 0 0 1px var(--color-accent-deep), 0 0 0 var(--color-accent-deep); }
+.btn:disabled, .btn--primary:disabled { background: var(--color-paper-3); color: var(--color-ink-2); cursor: progress; transform: none; box-shadow: 0 0 0 1px var(--color-rule); }
+.btn:disabled .spinner { border-color: var(--color-rule); border-top-color: var(--color-ink-2); }
+.btn svg { width: 20px; height: 20px; }
+.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid color-mix(in oklab, var(--color-accent-ink) 35%, transparent); border-top-color: var(--color-accent-ink); animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* choices as plastic keys, mint when checked */
+.keys { display: grid; gap: var(--space-sm); }
+.key { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-md); min-height: 60px; padding: var(--space-sm) var(--space-md); border: 0; border-radius: var(--radius-input); background: var(--color-paper); color: var(--color-ink); text-align: left; font: 500 var(--text-md)/1.3 var(--font-body); cursor: pointer;
+  box-shadow: inset 0 1px 0 var(--glint), 0 0 0 1px var(--color-rule), 0 3px 0 var(--color-rule);
+  transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+  animation: rise var(--dur-long) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.key:hover { background: var(--color-paper-2); }
+.key:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.key .cap { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--color-paper-2); box-shadow: 0 0 0 1px var(--color-rule); font: 500 var(--text-sm)/1 var(--font-outlier); color: var(--color-ink-2); }
+.key small { display: block; margin-top: var(--space-3xs); font: 400 var(--text-sm)/1.35 var(--font-body); color: var(--color-ink-2); }
+.key .tick { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--color-rule); display: grid; place-items: center; color: transparent; }
+.key .tick svg { width: 14px; height: 14px; }
+.key[aria-checked="true"] { background: var(--color-accent-soft); transform: translateY(3px); box-shadow: inset 0 1px 0 var(--glint), 0 0 0 1px var(--color-accent-deep), 0 0 0 var(--color-accent-deep); }
+.key[aria-checked="true"] .cap { background: var(--color-paper); box-shadow: 0 0 0 1px var(--color-accent-deep); color: var(--color-accent-deep); }
+.key[aria-checked="true"] .tick { background: var(--color-accent); box-shadow: none; color: var(--color-accent-ink); }
+.keys.locked .key:not([aria-checked="true"]) { opacity: 0.55; }
+
+/* fields */
+.field { display: grid; gap: var(--space-xs); }
+.field label { font: 500 var(--text-sm)/1.2 var(--font-body); color: var(--color-ink-2); }
+.field input { height: 52px; padding: 0 var(--space-md); border: 1px solid var(--color-muted); border-radius: var(--radius-input); background: var(--color-paper); color: var(--color-ink); font: 400 var(--text-md)/1 var(--font-body); width: 100%; transition: border-color var(--dur-short) var(--ease-out); }
+.field input::placeholder { color: var(--color-muted); }
+.field input:hover { border-color: var(--color-ink-2); }
+.field input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; border-color: var(--color-focus); }
+.field .msg { display: none; font-size: var(--text-sm); color: var(--color-error); }
+.field.err input { border-color: var(--color-error); }
+.field.err .msg { display: block; }
+form { display: grid; gap: var(--space-md); }
+
+/* impact */
+.big { display: flex; align-items: baseline; gap: var(--space-2xs); font: 700 clamp(5rem, 9vw, 7.5rem)/0.9 var(--font-display); letter-spacing: -0.04em; color: var(--color-accent-deep); font-variant-numeric: tabular-nums; }
+.big small { font-size: 0.45em; letter-spacing: 0; }
+.src { font-size: var(--text-sm); color: var(--color-ink-2); }
+
+/* a pharmacy label: paper on plastic, DM Mono throughout */
+.label { position: relative; background: var(--light); border-radius: var(--radius-input); padding: var(--space-lg); box-shadow: var(--shadow-lift); font: 400 var(--text-sm)/1.55 var(--font-outlier); color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.label::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background-image: var(--grain); background-size: 180px; opacity: 0.35; mix-blend-mode: multiply; pointer-events: none; }
+.label > * { position: relative; }
+.label b, .label strong { font-weight: 500; }
+.label:has(.stamp) .hd { padding-right: 120px; }
+.label .hd { display: flex; justify-content: space-between; gap: var(--space-md); padding-bottom: var(--space-sm); border-bottom: 1px solid var(--color-rule); color: var(--color-ink-2); }
+.label .hours { display: flex; align-items: baseline; gap: var(--space-xs); margin-block: var(--space-xs); }
+.label .hours b { font: 500 var(--text-3xl)/1 var(--font-outlier); color: var(--color-accent-deep); }
+.label .stub { margin-top: var(--space-md); padding-top: var(--space-sm); border-top: 1.5px dashed var(--color-rule); color: var(--color-ink-2); }
+.label dl { margin: var(--space-sm) 0 0; display: grid; gap: var(--space-2xs); }
+.label dl div { display: grid; grid-template-columns: 11ch 1fr; gap: var(--space-sm); }
+.label dt { color: var(--color-ink-2); }
+.label dd { margin: 0; }
+.label ol { margin: var(--space-md) 0 0; padding: 0; list-style: none; counter-reset: rx; display: grid; gap: var(--space-sm); }
+.label li { counter-increment: rx; display: grid; grid-template-columns: 3ch 1fr; gap: var(--space-xs); }
+.label li::before { content: counter(rx, decimal-leading-zero); color: var(--color-accent-deep); font-weight: 500; }
+.label li span { display: block; font-family: var(--font-body); font-size: var(--text-sm); color: var(--color-ink-2); }
+
+/* result */
+.phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2xs); }
+.phase { padding: var(--space-sm); border-radius: var(--radius-input); background: color-mix(in oklab, var(--color-paper) 60%, transparent); box-shadow: inset 0 0 0 1px var(--color-rule); }
+.phase b { display: block; font: 500 var(--text-md)/1.2 var(--font-body); }
+.phase span { font-size: var(--text-xs); color: var(--color-ink-2); }
+.phase.on { background: var(--color-accent-soft); box-shadow: inset 0 0 0 1px var(--color-accent-deep); }
+.stamp { position: absolute; right: var(--space-md); top: calc(-1 * var(--space-lg)); width: 112px; height: 112px; color: var(--color-accent); transform: rotate(-2deg); animation: land 0.42s var(--ease-out) 0.35s both; }
+.stamp.grey { color: var(--grey-stamp); }
+.stamp text { font-family: var(--font-outlier); fill: currentColor; }
+@keyframes land { from { opacity: 0; transform: rotate(-2deg) scale(1.25); } }
+.ok-note { display: flex; gap: var(--space-xs); align-items: flex-start; font-size: var(--text-sm); color: var(--color-ink-2); max-width: 48ch; }
+.ok-note svg { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--color-accent); }
+.ok-note.fail svg { color: var(--grey-stamp); }
+
+/* intro proof */
+.proof { display: flex; gap: var(--space-sm); align-items: center; font-size: var(--text-sm); color: var(--color-ink-2); max-width: 52ch; }
+.proof .tiles { display: flex; flex: none; }
+.proof .tiles img { width: 30px; height: 30px; border-radius: 8px; background: var(--color-paper); box-shadow: 0 0 0 2px var(--color-paper), 0 0 0 3px var(--color-rule); object-fit: contain; }
+.proof .tiles img + img { margin-left: calc(-1 * var(--space-2xs)); }
+
+/* ---------- the agenda, answering live ---------- */
+.agenda { position: sticky; top: calc(var(--bar-h) + var(--space-lg)); background: var(--light); border-radius: 28px; padding: var(--space-lg); box-shadow: var(--shadow-lift), 0 0 0 1px var(--color-rule); }
+.ag-hd { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md); }
+.ag-title { font: 700 var(--text-lg)/1.2 var(--font-display); letter-spacing: -0.02em; }
+.ag-hd .day { font: 400 var(--text-sm)/1 var(--font-outlier); color: var(--color-ink-2); white-space: nowrap; }
+.ag-sub { margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-ink-2); }
+.grid { margin-top: var(--space-md); display: grid; grid-template-columns: 5ch repeat(var(--cols, 2), minmax(0, 1fr)); gap: var(--space-2xs); }
+.grid .ch { font: 500 var(--text-xs)/1.2 var(--font-body); color: var(--color-ink-2); padding-bottom: var(--space-2xs); text-align: center; }
+.grid .t { font: 400 var(--text-xs)/1 var(--font-outlier); color: var(--color-ink-2); display: grid; align-items: center; }
+.slot { min-height: 34px; border-radius: 8px; padding: 0 var(--space-xs); display: grid; align-items: center; font: 500 var(--text-xs)/1.15 var(--font-body); color: var(--color-ink); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  background: linear-gradient(color-mix(in oklab, var(--glint) 40%, transparent), transparent 40%), color-mix(in oklab, var(--t, var(--p-thu)) 75%, var(--light)); box-shadow: inset 0 1px 0 var(--glint); transition: background-color var(--dur-long) var(--ease-out), opacity var(--dur-long) var(--ease-out); }
+.slot.free { background: transparent; box-shadow: inset 0 0 0 1.5px var(--color-rule); color: var(--color-muted); font: 400 var(--text-xs)/1 var(--font-outlier); border: 0; outline: 1.5px dashed transparent; }
+.agenda.gaps .slot.free { box-shadow: none; outline-color: var(--grey-stamp); outline-offset: -1.5px; }
+.slot.ghost { background: color-mix(in oklab, var(--color-rule) 45%, var(--light)); box-shadow: none; color: transparent; }
+.ag-ft { margin-top: var(--space-md); padding-top: var(--space-sm); border-top: 1px solid var(--color-rule); display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md); font-size: var(--text-sm); color: var(--color-ink-2); }
+.ag-ft b { font: 500 var(--text-xl)/1 var(--font-outlier); color: var(--color-ink); margin-right: var(--space-2xs); }
+.ag-ft .note { text-align: right; }
+.ledger { margin: var(--space-md) 0 0; display: grid; gap: 0; }
+.ledger div { display: grid; grid-template-columns: 11ch 1fr auto; gap: var(--space-sm); align-items: center; padding-block: var(--space-xs); border-top: 1px solid var(--color-rule); font-size: var(--text-sm); }
+.ledger dt { color: var(--color-ink-2); }
+.ledger dd { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ledger dd.empty { color: var(--color-muted); }
+.ledger .ok { width: 16px; height: 16px; color: var(--color-accent); opacity: 0; transition: opacity var(--dur-short) var(--ease-out); }
+.ledger .done .ok { opacity: 1; }
+
+.noscript { display: grid; gap: var(--space-lg); }
+
+/* ---------- phone ---------- */
+@media (max-width: 60rem) {
+  .desk { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); padding-block: var(--space-md) var(--space-xl); min-height: 0; align-items: start; }
+  .agenda { position: relative; top: 0; order: -1; padding: var(--space-md); border-radius: var(--radius-card); }
+  .ledger { display: none; }
+  .agenda .grid > .r-late { display: none; }
+  .slot { min-height: 26px; }
+  .tray { min-height: 0; padding: var(--space-lg) var(--space-md); }
+  body[data-step="contato"] .agenda, body[data-step="cidade"] .agenda, body[data-step="analise"] .agenda, body[data-step="resultado"] .agenda { display: none; }
+}
+@media (max-width: 40rem) {
+  .wordmark { justify-self: center; height: 16px; }
+  .ag-sub { display: none; }
+  .agenda .grid > .r-mid { display: none; }
+  .screen h2 { font-size: var(--text-xl); }
+  .big { font-size: 5rem; }
+  .proof { align-items: flex-start; flex-direction: column; }
+  .stamp { width: 92px; height: 92px; top: calc(-1 * var(--space-md)); right: var(--space-xs); }
+}
+</style>
+</head>
+<body data-step="intro">
+<header class="top">
+  <div class="container">
+    <div class="top-row">
+      <button class="back" id="back" type="button" aria-label="Voltar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>
+        Voltar
+      </button>
+      <img class="wordmark" src="assets/wordmark-ink.png" alt="DBOUT Mídia" width="100" height="18" />
+      <div class="counter" id="counter" aria-live="polite">Etapa <span id="cNow">1</span> de <span id="cTot">7</span></div>
+    </div>
+    <div class="progress" id="bar"></div>
+  </div>
+</header>
+
+<main class="container desk">
+  <section class="tray" id="stage" aria-label="Diagnóstico"><noscript><div class="noscript"><h1>Quantas horas sua cadeira fica parada?</h1><p class="lead">O diagnóstico precisa de JavaScript. Fale direto com a equipe da DBOUT.</p><a class="btn btn--primary" href="https://wa.link/gztag3" target="_blank" rel="noopener">Falar com um especialista</a></div></noscript></section>
+
+  <aside class="agenda" id="agenda" aria-label="Agenda da sua clínica, montada com as suas respostas">
+    <div class="ag-hd"><p class="ag-title" id="agTitle">Agenda de exemplo</p><span class="day" id="agDay"></span></div>
+    <p class="ag-sub" id="agSub">Ela se monta com as suas respostas.</p>
+    <div class="grid" id="agGrid" aria-hidden="true"></div>
+    <div class="ag-ft"><span><b id="agFree">0</b>horários livres hoje</span><span class="note" id="agNote">8h às 18h</span></div>
+    <dl class="ledger" id="ledger"></dl>
+  </aside>
+</main>
+
+<script>
+/* ======================= CONFIG ======================= */
+const ENDPOINT = "https://srv1809067.hstgr.cloud/dbout-quiz-lead";
+const WHATS_URL = "https://wa.link/gztag3";
+
+/* ======================= ÍCONES ======================= */
+const I = {
+  check:'<path d="M20 6L9 17l-5-5"/>',
+  wa:'<path d="M20.5 3.5A11.8 11.8 0 0 0 1.9 17.7L.5 23.5l6-1.6A11.8 11.8 0 0 0 20.5 3.5zm-8.4 18.1a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.6.9 1-3.5-.2-.4a9.8 9.8 0 1 1 8.2 4.6zm5.4-7.3c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1l-.9 1.2c-.2.2-.3.2-.6.1-1.6-.8-2.7-1.4-3.8-3.3-.3-.5.3-.5.8-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.6.7.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>'
+};
+const svg = (k, fill) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" ${fill ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'}>${I[k]}</svg>`;
+
+/* ======================= FLUXO ======================= */
+// valores iguais aos do formulário instantâneo da página Luis Gustavo (mesmos campos no PipeRun)
+const STEPS = [
+  { id:"intro", type:"intro" },
+  { id:"cargo", type:"choice", key:"cargo",
+    title:'Qual é o seu cargo dentro da clínica?',
+    sub:"Assim adaptamos o diagnóstico à sua realidade.",
+    options:[
+      { v:"Dono", t:"Dono(a)" },
+      { v:"Gerente/Gestor", t:"Gerente ou gestor(a)" },
+      { v:"Dentista", t:"Dentista" },
+      { v:"Outro", t:"Outro" } ] },
+  { id:"cadeiras", type:"choice", key:"cadeiras",
+    title:'Quantas cadeiras odontológicas sua clínica possui?',
+    sub:"Cada cadeira vira uma coluna na agenda.",
+    options:[
+      { v:"1 Cadeira", t:"1 cadeira" },
+      { v:"2 cadeiras", t:"2 cadeiras" },
+      { v:"3 a 5 cadeiras", t:"3 a 5 cadeiras" },
+      { v:"6 ou +", t:"6 ou mais" } ] },
+  { id:"dor", type:"choice", key:"dor",
+    title:'Hoje, o que mais trava o crescimento da sua clínica?',
+    sub:"Escolha a que mais pesa no seu mês.",
+    options:[
+      { v:"Agenda com horários vazios", t:"Agenda com horários vazios", s:"Cadeira parada no meio da semana" },
+      { v:"Pacientes pedem preço e somem", t:"Pacientes pedem preço e somem", s:"Muita conversa, pouca avaliação marcada" },
+      { v:"Dependo de indicação", t:"Dependo de indicação", s:"Sem previsibilidade de novos pacientes" },
+      { v:"Chegam contatos mas a equipe não converte", t:"Chegam contatos, mas a equipe não converte", s:"O lead esfria antes de agendar" } ] },
+  { id:"impacto", type:"impact" },
+  { id:"trafego", type:"choice", key:"trafego",
+    title:'Sua clínica já investe em tráfego pago?',
+    sub:"Anúncios no Instagram, Facebook ou Google.",
+    options:[
+      { v:"Sim, invisto regularmente", t:"Sim, invisto regularmente" },
+      { v:"Já investi, mas parei", t:"Já investi, mas parei" },
+      { v:"Já investi, mas tive uma experiência ruim", t:"Já investi, mas tive uma experiência ruim" },
+      { v:"Nunca investi", t:"Nunca investi" } ] },
+  { id:"cidade", type:"text", key:"cidade",
+    title:'Em que cidade fica a sua unidade?',
+    sub:"Usamos para analisar a concorrência da sua região.",
+    placeholder:"Ex.: Campinas - SP" },
+  { id:"analise", type:"analyze" },
+  { id:"contato", type:"contact" },
+  { id:"resultado", type:"result" }
+];
+const COUNTED = ["cargo","cadeiras","dor","impacto","trafego","cidade","contato"];
+
+/* ======================= ESTADO ======================= */
+const A = {};            // respostas
+let SENT = false;        // true só quando o servidor confirmou o recebimento
+let SENT_AT = "";
+let idx = 0, busy = false;
+const hist = [];
+const qs = new URLSearchParams(location.search);
+const TRACK = {
+  utm_source: qs.get("utm_source")||"", utm_medium: qs.get("utm_medium")||"",
+  utm_campaign: qs.get("utm_campaign")||"", utm_content: qs.get("utm_content")||"",
+  utm_term: qs.get("utm_term")||"", fbclid: qs.get("fbclid")||""
+};
+const EVENT_ID = "quiz_" + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+
+const $ = s => document.querySelector(s);
+const stage = $("#stage");
+const bar = $("#bar");
+bar.innerHTML = COUNTED.map(()=>'<div class="seg"><i></i></div>').join("");
+$("#cTot").textContent = String(COUNTED.length);
+
+function setErr(field, on){
+  field.classList.toggle("err", on);
+  const inp = field.querySelector("input"), msg = field.querySelector(".msg");
+  if(on){ inp.setAttribute("aria-invalid","true"); inp.setAttribute("aria-describedby", msg.id); }
+  else { inp.removeAttribute("aria-invalid"); }
+}
+function chairsNum(){ return ({"1 Cadeira":1,"2 cadeiras":2,"3 a 5 cadeiras":3,"6 ou +":6})[A.cadeiras] || 1; }
+function firstName(){ return (A.nome||"").trim().split(/\s+/)[0] || ""; }
+function track(name, data){ try{ fbq('trackCustom', name, data||{}); }catch(e){} }
+function shown(key){
+  const st = STEPS.find(x => x.key === key);
+  const o = st && st.options ? st.options.find(x => x.v === A[key]) : null;
+  return o ? o.t : (A[key] || "");
+}
+
+/* ======================= AGENDA AO VIVO ======================= */
+const HOURS = ["08:00","09:00","10:00","11:00","13:00","14:00","15:00","16:00","17:00"];
+const KINDS = [["Avaliação","--p-thu"],["Retorno","--p-fri"],["Manutenção","--p-wed"],["Limpeza","--p-tue"],["Avaliação","--p-thu"],["Clareamento","--p-sat"]];
+const NOW = new Date();
+$("#agDay").textContent = `${["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][NOW.getDay()]}, ${NOW.getDate()} ${["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][NOW.getMonth()]}`;
+
+function drawAgenda(){
+  const known = !!A.cadeiras;
+  const n = known ? chairsNum() : 2;
+  const cols = Math.min(n, 4);
+  const rate = A.dor === "Agenda com horários vazios" ? 5 : 3;   // em cada 10 horários
+  let free = 0, k = 0, html = '<span></span>';
+  for(let c = 0; c < cols; c++) html += `<span class="ch">Cadeira ${c+1}</span>`;
+  HOURS.forEach((h, r) => {
+    const cls = r >= 6 ? "r-late" : r >= 3 ? "r-mid" : "";
+    html += `<span class="t ${cls}">${h}</span>`;
+    for(let c = 0; c < cols; c++){
+      const isFree = ((r * 7 + c * 3 + 2) % 10) < rate;
+      if(isFree){ free++; html += `<span class="slot free ${cls}">livre</span>`; }
+      else { const kd = KINDS[k++ % KINDS.length]; html += `<span class="slot ${cls}" style="--t:var(${kd[1]})">${kd[0]}</span>`; }
+    }
+  });
+  const g = $("#agGrid"); g.style.setProperty("--cols", cols); g.innerHTML = html;
+  const totalFree = known ? Math.round(free * n / cols) : free;
+  $("#agFree").textContent = String(totalFree);
+  $("#agTitle").textContent = known ? (A.cidade ? `Sua clínica em ${A.cidade}` : "Agenda da sua clínica") : "Agenda de exemplo";
+  $("#agSub").textContent = known ? `${shown("cadeiras")}${n > cols ? `, mostrando ${cols}` : ""}${A.cargo ? `, vista por: ${shown("cargo").toLowerCase()}` : ""}` : "Ela se monta com as suas respostas.";
+  $("#agNote").textContent = A.cadeiras && STEPS[idx] && ["impacto","trafego","cidade","analise","contato","resultado"].includes(STEPS[idx].id)
+    ? `${chairsNum() * 22} h paradas por mês, a 1 h por cadeira` : "8h às 18h";
+  $("#agenda").classList.toggle("gaps", !!A.dor);
+  const rows = [["Cargo","cargo"],["Cadeiras","cadeiras"],["Maior trava","dor"],["Tráfego pago","trafego"],["Cidade","cidade"]];
+  $("#ledger").innerHTML = rows.map(([t,key]) => `<div class="${A[key] ? "done" : ""}"><dt>${t}</dt><dd class="${A[key] ? "" : "empty"}">${A[key] ? shown(key) : "a responder"}</dd><span class="ok">${svg("check")}</span></div>`).join("");
+}
+
+/* ======================= NAVEGAÇÃO ======================= */
+function go(to, push=true){
+  if(busy) return; busy = true;
+  const cur = stage.querySelector(".screen");
+  const run = () => {
+    if(push) hist.push(idx);
+    idx = to; render(); busy = false;
+    window.scrollTo({top:0, behavior:"smooth"});
+  };
+  if(cur){ cur.classList.add("leaving"); setTimeout(run, 200); } else run();
+}
+function next(){ go(idx+1); }
+$("#back").addEventListener("click", () => {
+  if(!hist.length) return;
+  const prev = hist.pop();
+  go(prev, false);
+});
+
+function chrome(){
+  const s = STEPS[idx];
+  const pos = COUNTED.indexOf(s.id);
+  document.body.dataset.step = s.id;
+  $("#counter").classList.toggle("on", !["intro","analise","resultado"].includes(s.id));
+  bar.classList.toggle("on", s.id !== "intro");
+  $("#back").classList.toggle("on", s.id !== "intro" && s.id !== "resultado" && hist.length > 0);
+  const doneUntil = s.id==="resultado" ? COUNTED.length : s.id==="analise" ? COUNTED.indexOf("cidade")+1 : pos;
+  [...bar.children].forEach((seg,i)=>{
+    seg.querySelector("i").style.transform = `scaleX(${i < doneUntil ? 1 : (i===pos ? .35 : 0)})`;
+  });
+  if(pos>=0) $("#cNow").textContent = String(pos+1);
+  drawAgenda();
+}
+
+function render(){
+  const s = STEPS[idx];
+  chrome();
+  const el = document.createElement("div");
+  el.className = "screen";
+  el.setAttribute("aria-live","polite");
+  stage.innerHTML = ""; stage.appendChild(el);
+  ({intro, choice, impact, text, analyze, contact, result})[s.type](el, s);
+  const h = el.querySelector("h1,h2"); if(h && s.type !== "intro"){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
+}
+
+/* ======================= TELAS ======================= */
+function intro(el){
+  keyHandler = null;
+  el.innerHTML = `
+    <h1>Quantas horas sua cadeira fica parada?</h1>
+    <p class="lead">Cinco perguntas. A agenda da sua clínica se monta com as respostas.</p>
+    <div class="foot">
+      <button class="btn btn--primary" type="button" id="start">Começar diagnóstico</button>
+      <p class="micro">Leva cerca de 60 segundos.</p>
+    </div>
+    <p class="proof">
+      <span class="tiles">
+        <img src="assets/cli-orthodontic-ink.png" alt="Orthodontic" width="30" height="30" />
+        <img src="assets/cli-oralsim-ink.png" alt="OralSim" width="30" height="30" />
+        <img src="assets/cli-orthopride-ink.png" alt="Ortho Pride" width="30" height="30" />
+        <img src="assets/cli-oralunic-ink.png" alt="Oral Unic" width="30" height="30" />
+      </span>
+      <span>Mais de 500 clínicas atendidas, 400 mil leads gerados e R$&nbsp;20 milhões investidos em tráfego.</span>
+    </p>`;
+  el.querySelector("#start").addEventListener("click", () => { track("QuizStart"); next(); });
+}
+
+function choice(el, s){
+  el.innerHTML = `
+    <div class="q-head">
+      <h2>${s.title}</h2>
+      ${s.sub ? `<p class="lead">${s.sub}</p>` : ""}
+    </div>
+    <div class="keys" role="radiogroup" aria-label="${s.title}">
+      ${s.options.map((o,k)=>`
+        <button type="button" class="key" style="--i:${k}" data-v="${o.v}" role="radio" aria-checked="${A[s.key]===o.v}">
+          <span class="cap" aria-hidden="true">${"ABCD"[k]}</span>
+          <span>${o.t}${o.s?`<small>${o.s}</small>`:""}</span>
+          <span class="tick" aria-hidden="true">${svg("check")}</span>
+        </button>`).join("")}
+    </div>`;
+  const keys = el.querySelector(".keys");
+  const pick = btn => {
+    if(keys.classList.contains("locked")) return;
+    keys.querySelectorAll(".key").forEach(b=> b.setAttribute("aria-checked","false"));
+    btn.setAttribute("aria-checked","true");
+    keys.classList.add("locked");
+    A[s.key] = btn.dataset.v;
+    drawAgenda();
+    track("QuizStep", { step: s.id, answer: btn.dataset.v });
+    setTimeout(next, 420);
+  };
+  keys.addEventListener("click", e => { const b = e.target.closest(".key"); if(b) pick(b); });
+  keyHandler = e => {
+    const k = e.key.toUpperCase(); const n = "ABCD".indexOf(k) >= 0 ? "ABCD".indexOf(k) : "1234".indexOf(e.key);
+    const btns = keys.querySelectorAll(".key"); if(n>=0 && btns[n]) pick(btns[n]);
+  };
+}
+let keyHandler = null;
+document.addEventListener("keydown", e => { if(keyHandler && !e.target.closest("input") && !e.metaKey && !e.ctrlKey && !e.altKey) keyHandler(e); });
+
+const DOR_LINE = {
+  "Agenda com horários vazios": "Você apontou horários vazios como a maior trava: são essas horas que a conta acima mede.",
+  "Pacientes pedem preço e somem": "Você apontou pacientes que pedem preço e somem: responder na primeira hora é onde esse dado entra.",
+  "Dependo de indicação": "Você apontou a dependência de indicação: horas livres como essas são o espaço para uma segunda fonte de pacientes.",
+  "Chegam contatos mas a equipe não converte": "Você apontou contatos que chegam e não agendam: é nesse ponto que o tempo de resposta pesa."
+};
+
+function impact(el){
+  keyHandler = null;
+  const n = chairsNum(); const horas = n * 22;
+  const se = n === 1 ? "a sua cadeira ficar vazia"
+    : A.cadeiras === "2 cadeiras" ? "as suas 2 cadeiras ficarem vazias"
+    : `${n} das suas cadeiras ficarem vazias`;
+  el.innerHTML = `
+    <h2>Quem responde o contato na primeira hora tem quase</h2>
+    <div class="big" aria-label="7 vezes">7<small>x</small></div>
+    <p class="lead">mais chance de transformar o contato em conversa de verdade do que quem demora mais de uma hora.</p>
+    <p class="src">Fonte: Harvard Business Review, “The Short Life of Online Sales Leads”.</p>
+    <div class="label">
+      <p>Se ${se} 1 hora por dia, em 22 dias úteis são</p>
+      <p class="hours"><b>${horas}</b> h de cadeira parada por mês</p>
+      ${DOR_LINE[A.dor] ? `<p class="stub">${DOR_LINE[A.dor]}</p>` : ""}
+    </div>
+    <div class="foot">
+      <button class="btn btn--primary" type="button" id="go">Continuar diagnóstico</button>
+    </div>`;
+  el.querySelector("#go").addEventListener("click", () => { track("QuizStep", { step:"impacto" }); next(); });
+}
+
+function text(el, s){
+  keyHandler = null;
+  el.innerHTML = `
+    <div class="q-head">
+      <h2>${s.title}</h2>
+      <p class="lead">${s.sub}</p>
+    </div>
+    <div class="field" id="f">
+      <label for="in">Cidade e estado</label>
+      <input id="in" type="text" autocomplete="address-level2" placeholder="${s.placeholder}" value="${A[s.key]||""}" />
+      <div class="msg" id="mIn">Informe a cidade da sua unidade.</div>
+    </div>
+    <div class="foot">
+      <button class="btn btn--primary" type="button" id="go">Continuar</button>
+    </div>`;
+  const inp = el.querySelector("#in"), f = el.querySelector("#f");
+  const submit = () => {
+    const v = inp.value.trim();
+    if(v.length < 2){ setErr(f, true); inp.focus(); return; }
+    A[s.key] = v; drawAgenda(); track("QuizStep", { step: s.id }); next();
+  };
+  el.querySelector("#go").addEventListener("click", submit);
+  inp.addEventListener("keydown", e => { if(e.key==="Enter") submit(); else setErr(f, false); });
+  setTimeout(()=>inp.focus(), 450);
+}
+
+function analyze(el){
+  keyHandler = null;
+  const rows = [["Cargo", shown("cargo")], ["Cadeiras", shown("cadeiras")], ["Maior trava", shown("dor")],
+                ["Tráfego pago", shown("trafego")], ["Cidade", shown("cidade")]];
+  el.innerHTML = `
+    <div class="q-head">
+      <h2>Confira suas respostas</h2>
+      <p class="lead">Se algo estiver errado, volte e ajuste antes de seguir.</p>
+    </div>
+    <div class="label">
+      <div class="hd"><span>Ficha da clínica</span><span>5 respostas</span></div>
+      <dl>${rows.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join("")}</dl>
+    </div>
+    <div class="foot">
+      <button class="btn btn--primary" type="button" id="go">Está certo, continuar</button>
+    </div>`;
+  el.querySelector("#go").addEventListener("click", () => { track("QuizStep", { step:"conferencia" }); next(); });
+}
+
+function maskPhone(v){
+  const d = v.replace(/\D/g,"").slice(0,11);
+  if(d.length > 10) return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+  if(d.length > 6) return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+  if(d.length > 2) return `(${d.slice(0,2)}) ${d.slice(2)}`;
+  return d.length ? `(${d}` : "";
+}
+
+function contact(el){
+  keyHandler = null;
+  el.innerHTML = `
+    <div class="q-head">
+      <h2>Seu diagnóstico está pronto. Para quem enviamos?</h2>
+      <p class="lead">Um especialista da DBOUT vai te chamar no WhatsApp para explicar o resultado.</p>
+    </div>
+    <form id="form" novalidate>
+      <div class="field" id="fN"><label for="nome">Nome completo</label>
+        <input id="nome" type="text" autocomplete="name" placeholder="Seu nome" value="${A.nome||""}" />
+        <div class="msg" id="mN">Digite seu nome completo.</div></div>
+      <div class="field" id="fW"><label for="whats">WhatsApp com DDD</label>
+        <input id="whats" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(11) 99999-9999" value="${A.whatsapp||""}" />
+        <div class="msg" id="mW">Digite um WhatsApp válido com DDD.</div></div>
+      <div class="field" id="fE"><label for="email">E-mail</label>
+        <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="voce@suaclinica.com.br" value="${A.email||""}" />
+        <div class="msg" id="mE">Digite um e-mail válido.</div></div>
+      <div class="foot">
+        <button class="btn btn--primary" type="submit" id="send">Ver meu diagnóstico</button>
+        <p class="micro">Usamos seus dados só para falar com você sobre este diagnóstico.</p>
+      </div>
+    </form>`;
+  const w = el.querySelector("#whats");
+  w.addEventListener("input", () => { w.value = maskPhone(w.value); });
+  el.querySelectorAll("input").forEach(i => i.addEventListener("input", () => setErr(i.closest(".field"), false)));
+  el.querySelector("#form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const nome = el.querySelector("#nome").value.trim();
+    const fone = w.value.replace(/\D/g,"");
+    const email = el.querySelector("#email").value.trim();
+    let ok = true;
+    if(nome.split(/\s+/).filter(Boolean).length < 2 || nome.length < 5){ setErr(el.querySelector("#fN"), true); ok = false; }
+    if(fone.length < 10 || fone.length > 11){ setErr(el.querySelector("#fW"), true); ok = false; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ setErr(el.querySelector("#fE"), true); ok = false; }
+    if(!ok){ el.querySelector(".field.err input").focus(); return; }
+    A.nome = nome; A.whatsapp = fone; A.email = email; A.fase = fase().nome;
+    const btn = el.querySelector("#send"); btn.disabled = true; btn.setAttribute("aria-busy","true"); btn.innerHTML = '<span class="spinner" aria-hidden="true"></span>Enviando';
+    const fbp = (document.cookie.match(/_fbp=([^;]+)/)||[])[1] || "";
+    const payload = { ...A, ...TRACK, event_id: EVENT_ID, fbp, page_url: location.href };
+    try{
+      const r = await fetch(ENDPOINT, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload), keepalive:true });
+      SENT = r.ok;
+    }catch(err){ SENT = false; /* segue para o resultado, que avisa e oferece o WhatsApp */ }
+    if(SENT) SENT_AT = new Intl.DateTimeFormat("pt-BR", { hour:"2-digit", minute:"2-digit" }).format(new Date());
+    try{ fbq('track','Lead', { content_name:"Quiz Diagnóstico DBOUT", lead_stage: A.fase }, { eventID: EVENT_ID }); }catch(err){}
+    next();
+  });
+  setTimeout(()=>el.querySelector("#nome").focus(), 450);
+}
+
+/* fase a partir do tráfego (mesma lógica que vai para a planilha e o PipeRun) */
+function fase(){
+  if(A.trafego === "Sim, invisto regularmente") return { i:2, nome:"Escala",
+    txt:"O motor já está ligado. O ganho agora é baixar o custo por paciente." };
+  if(A.trafego === "Nunca investi") return { i:0, nome:"Base",
+    txt:"A clínica cresce no boca a boca. Falta uma fonte previsível de pacientes novos." };
+  return { i:1, nome:"Retomada",
+    txt:"O canal não se pagou, e quase sempre o problema está em volta do anúncio." };
+}
+
+function recs(){
+  const porDor = {
+    "Agenda com horários vazios": ["Previsibilidade de agenda", "Campanha contínua, medida pelas avaliações marcadas na semana."],
+    "Pacientes pedem preço e somem": ["Oferta que justifica a avaliação", "Trocar a conversa sobre preço por um motivo para ir à clínica."],
+    "Dependo de indicação": ["Uma segunda fonte de pacientes", "Anúncios rodando todo mês, ao lado da indicação."],
+    "Chegam contatos mas a equipe não converte": ["Atendimento em até 1 hora", "Roteiro de WhatsApp para responder antes de o lead esfriar."]
+  };
+  const cad = A.cadeiras === "6 ou +" ? "6 ou mais cadeiras" : (A.cadeiras || "").replace("1 Cadeira","1 cadeira");
+  return [
+    porDor[A.dor] || porDor["Agenda com horários vazios"],
+    ["Meta pela capacidade real", `Volume de avaliações calculado pelas horas livres de ${cad}.`],
+    A.trafego === "Sim, invisto regularmente"
+      ? ["Auditoria das campanhas atuais", "Revisar público, criativo e o caminho até o WhatsApp."]
+      : ["Plano de entrada seguro", `Começar com investimento controlado, anunciando em ${A.cidade || "sua região"}.`]
+  ];
+}
+
+function stampSVG(){
+  const top = SENT ? "recebido" : "não enviado";
+  const mid = SENT ? SENT_AT : "--:--";
+  return `<svg class="stamp ${SENT ? "" : "grey"}" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+    <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <circle cx="60" cy="60" r="49" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <text x="60" y="44" text-anchor="middle" font-size="11" font-weight="500">${top}</text>
+    <text x="60" y="70" text-anchor="middle" font-size="22" font-weight="500">${mid}</text>
+    <text x="60" y="90" text-anchor="middle" font-size="10">DBOUT</text>
+  </svg>`;
+}
+
+function result(el){
+  keyHandler = null;
+  const f = fase(); const nm = firstName();
+  el.innerHTML = `
+    <h2>${nm ? nm + ", sua" : "Sua"} clínica está na fase ${f.nome}.</h2>
+    <div class="phases">
+      ${[["Base","depende de indicação"],["Retomada","já testou anúncios"],["Escala","anúncio rodando"]].map((p,k)=>`<div class="phase ${k===f.i?"on":""}"><b>${p[0]}</b><span>${p[1]}</span></div>`).join("")}
+    </div>
+    <p class="lead">${f.txt}</p>
+    <div class="foot">
+      <p class="ok-note ${SENT ? "" : "fail"}" role="status">${SENT
+      ? svg("check") + "<span>Recebemos suas respostas. Um especialista vai te chamar no WhatsApp.</span>"
+      : svg("info") + "<span>Não conseguimos enviar suas respostas. Fale direto com um especialista abaixo.</span>"}</p>
+      <a class="btn btn--primary" href="${WHATS_URL}" target="_blank" rel="noopener" id="wa">${svg("wa", true)} Falar agora com um especialista</a>
+    </div>
+    <article class="label" aria-label="Diagnóstico da clínica">
+      ${stampSVG()}
+      <div class="hd"><span>DBOUT Mídia, diagnóstico de captação</span></div>
+      <dl>
+        <div><dt>Responsável</dt><dd>${A.nome || ""}</dd></div>
+        <div><dt>Clínica</dt><dd>${A.cidade || ""}, ${shown("cadeiras").toLowerCase()}</dd></div>
+        <div><dt>Fase</dt><dd><b>${f.nome}</b></dd></div>
+      </dl>
+      <ol>${recs().map(r=>`<li><div><b>${r[0]}</b><span>${r[1]}</span></div></li>`).join("")}</ol>
+      <p class="stub">Emitido em ${NOW.toLocaleDateString("pt-BR")}${SENT ? `, às ${SENT_AT}` : ""}.</p>
+    </article>`;
+  el.querySelector("#wa").addEventListener("click", () => track("QuizWhatsApp"));
+}
+
+render();
+</script>
+</body>
+</html>
