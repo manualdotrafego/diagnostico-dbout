@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0A0A0B" />
 <meta name="robots" content="noindex" />
 <title>Diagnóstico de Captação | DBOUT Mídia</title>
-<meta name="description" content="Diagnóstico gratuito de captação para clínicas odontológicas. Leva 60 segundos." />
+<meta name="description" content="Diagnóstico gratuito de captação para clínicas odontológicas. Leva menos de 2 minutos." />
 <link rel="icon" type="image/png" href="assets/logo-mark-white.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -300,6 +300,25 @@ const STEPS = [
       { v:"Já investi, mas parei", t:"Já investi, mas parei" },
       { v:"Já investi, mas tive uma experiência ruim", t:"Já investi, mas tive uma experiência ruim" },
       { v:"Nunca investi", t:"Nunca investi" } ] },
+  { id:"software", type:"choice", key:"software", silent:true,
+    title:'Qual software você usa para fazer a gestão da sua clínica?',
+    sub:"Agenda, prontuário e financeiro.",
+    options:[
+      { v:"Clinicorp", t:"Clinicorp" },
+      { v:"Simples Dental", t:"Simples Dental" },
+      { v:"Codental", t:"Codental" },
+      { v:"Controle Odonto", t:"Controle Odonto" },
+      { v:"Outro", t:"Outro software", free:true },
+      { v:"Não usa software", t:"Não uso software", s:"Planilha, papel ou WhatsApp" } ] },
+  { id:"faturamento", type:"choice", key:"faturamento", silent:true,
+    title:'Qual é o faturamento mensal da clínica?',
+    sub:"Uma média dos últimos meses já serve.",
+    options:[
+      { v:"Até R$ 30 mil", t:"Até R$\u00a030\u00a0mil" },
+      { v:"De R$ 30 mil a R$ 60 mil", t:"De R$\u00a030\u00a0mil a R$\u00a060\u00a0mil" },
+      { v:"De R$ 60 mil a R$ 100 mil", t:"De R$\u00a060\u00a0mil a R$\u00a0100\u00a0mil" },
+      { v:"De R$ 100 mil a R$ 200 mil", t:"De R$\u00a0100\u00a0mil a R$\u00a0200\u00a0mil" },
+      { v:"Acima de R$ 200 mil", t:"Acima de R$\u00a0200\u00a0mil" } ] },
   { id:"cidade", type:"text", key:"cidade",
     title:'Em que cidade fica a sua unidade?',
     sub:"Usamos para analisar a concorrência da sua região.",
@@ -308,7 +327,7 @@ const STEPS = [
   { id:"contato", type:"contact" },
   { id:"resultado", type:"result" }
 ];
-const COUNTED = ["cargo","cadeiras","dor","impacto","trafego","cidade","contato"];
+const COUNTED = ["cargo","cadeiras","dor","impacto","trafego","software","faturamento","cidade","contato"];
 
 /* ======================= ESTADO ======================= */
 const A = {};            // respostas
@@ -389,7 +408,7 @@ function render(){
 function intro(el){
   el.innerHTML = `
     <h1 class="reveal" style="--i:1">Sua agenda não está cheia.<br>Vamos descobrir por&nbsp;quê.</h1>
-    <p class="lead reveal" style="--i:2">Responda 5 perguntas rápidas e receba o <strong>diagnóstico de captação da sua clínica</strong>.</p>
+    <p class="lead reveal" style="--i:2">Responda 7 perguntas rápidas e receba o <strong>diagnóstico de captação da sua clínica</strong>.</p>
     <div class="stats reveal" style="--i:3">
       <div class="stat"><b><em>+</em>500</b><span>clínicas atendidas</span></div>
       <div class="stat"><b><em>+</em>400 mil</b><span>leads gerados</span></div>
@@ -406,7 +425,7 @@ function intro(el){
     </div>
     <div class="foot reveal" style="--i:5">
       <button class="btn" type="button" id="start">Começar diagnóstico</button>
-      <p class="micro">Leva cerca de 60 segundos.</p>
+      <p class="micro">Leva menos de 2 minutos.</p>
     </div>`;
   el.querySelector("#start").addEventListener("click", () => { track("QuizStart"); next(); });
 }
@@ -414,6 +433,33 @@ function intro(el){
 function chairsHTML(c){
   const [solid, ghost, plus] = c;
   return `<span class="chairs" aria-hidden="true">${"<i></i>".repeat(solid)}${'<i class="g"></i>'.repeat(ghost||0)}${plus?"<b>+</b>":""}</span>`;
+}
+
+/* opção "Outro": abre um campo para escrever o nome (não avança sozinho) */
+function openFree(el, s){
+  if(el.querySelector("#fF")) { el.querySelector("#inF").focus(); return; }
+  const known = s.options.some(o => o.v === A[s.key]);
+  const box = document.createElement("div");
+  box.className = "foot"; box.id = "freeBox";
+  box.innerHTML = `
+    <div class="field" id="fF">
+      <label for="inF">Nome do software</label>
+      <input id="inF" type="text" maxlength="60" autocomplete="off" placeholder="Ex.: Dental Office" />
+      <div class="msg" id="mF">Escreva o nome do software.</div>
+    </div>
+    <button class="btn" type="button" id="goF">Continuar</button>`;
+  el.appendChild(box);
+  const inp = box.querySelector("#inF"), f = box.querySelector("#fF");
+  if(A[s.key] && !known) inp.value = A[s.key];
+  const submit = () => {
+    const v = inp.value.replace(/[<>"]/g,"").trim();
+    if(v.length < 2){ setErr(f, true); inp.focus(); return; }
+    A[s.key] = v; track("QuizStep", { step: s.id }); next();
+  };
+  box.querySelector("#goF").addEventListener("click", submit);
+  inp.addEventListener("keydown", e => { if(e.key==="Enter") submit(); });
+  inp.addEventListener("input", () => setErr(f, false));
+  inp.focus({preventScroll:true}); box.scrollIntoView({block:"end", behavior:"smooth"});
 }
 
 function choice(el, s){
@@ -435,14 +481,16 @@ function choice(el, s){
     if(opts.classList.contains("locked")) return;
     opts.querySelectorAll(".opt").forEach(b=>{ b.classList.remove("sel"); b.setAttribute("aria-selected","false"); });
     btn.classList.add("sel"); btn.setAttribute("aria-selected","true");
+    if(s.options.find(o => o.v === btn.dataset.v)?.free){ openFree(el, s); return; }
+    el.querySelector("#freeBox")?.remove();
     opts.classList.add("locked");
     A[s.key] = btn.dataset.v;
-    track("QuizStep", { step: s.id, answer: btn.dataset.v });
+    track("QuizStep", s.silent ? { step: s.id } : { step: s.id, answer: btn.dataset.v });  // software e faturamento não vão para o pixel
     setTimeout(next, 420);
   };
   opts.addEventListener("click", e => { const b = e.target.closest(".opt"); if(b) pick(b); });
   keyHandler = e => {
-    const k = e.key.toUpperCase(); const n = "ABCD".indexOf(k) >= 0 ? "ABCD".indexOf(k) : "1234".indexOf(e.key);
+    const k = e.key.toUpperCase(); const n = "ABCDEF".indexOf(k) >= 0 ? "ABCDEF".indexOf(k) : "123456".indexOf(e.key);
     const btns = opts.querySelectorAll(".opt"); if(n>=0 && btns[n]) pick(btns[n]);
   };
 }
@@ -514,7 +562,8 @@ function shown(key){
 function analyze(el){
   keyHandler = null;
   const rows = [["Cargo", shown("cargo")], ["Cadeiras", shown("cadeiras")], ["Maior trava", shown("dor")],
-                ["Tráfego pago", shown("trafego")], ["Cidade", shown("cidade")]];
+                ["Tráfego pago", shown("trafego")], ["Software", shown("software")],
+                ["Faturamento mensal", shown("faturamento")], ["Cidade", shown("cidade")]];
   el.innerHTML = `
     <div class="q-head">
       <h2 class="reveal">Confira suas respostas</h2>
