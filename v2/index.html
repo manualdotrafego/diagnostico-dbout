@@ -594,10 +594,14 @@ function contact(el){
     }catch(err){ SENT = false; /* segue para o resultado, que avisa e oferece o WhatsApp */ }
     if(SENT) SENT_AT = new Intl.DateTimeFormat("pt-BR", { hour:"2-digit", minute:"2-digit" }).format(new Date());
     try{ fbq('track','Lead', { content_name:"Quiz Diagnóstico DBOUT", lead_stage: A.fase, value: leadValue(), currency:"BRL", cadeiras: (A.cadeiras||"").toLowerCase() }, { eventID: EVENT_ID }); }catch(err){}
+    if(qualificado()){ try{ fbq('trackCustom','LeadQualificado', { content_name:"Quiz Diagnóstico DBOUT", lead_stage: A.fase, value: leadValue(), currency:"BRL", cadeiras: (A.cadeiras||"").toLowerCase() }, { eventID: EVENT_ID }); }catch(err){} }
     next();
   });
   setTimeout(()=>el.querySelector("#nome").focus(), 450);
 }
+
+/* 2 cadeiras ou mais = LeadQualificado (mesma regra do qualificado no server/app.py) */
+function qualificado(){ return /^(2 cadeiras|3 a 5|6)/.test((A.cadeiras||"").toLowerCase()); }
 
 /* valor relativo do lead p/ o Meta (mesma regra do lead_value no server/app.py) */
 function leadValue(){
